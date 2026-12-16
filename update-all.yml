@@ -28,7 +28,9 @@
       register: update_dns_check
       changed_when: false
       check_mode: false  # read-only; must run for the gate to mean anything
-      until: update_dns_check.stdout | length > 0
+      # When no server answers, dig prints its error to stdout and exits 9:
+      # a non-empty stdout alone would stop the retries on the first attempt.
+      until: update_dns_check.rc == 0 and update_dns_check.stdout | length > 0
       retries: 6
       delay: 5
 
