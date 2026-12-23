@@ -85,16 +85,6 @@
   changed_when: true
   tags: [config]
 
-# GPU passthrough uses Proxmox `devN` entries (proxmox_lxcs), which create
-# the device inside the CT with the right group. The world-writable rule
-# that used to grant access is removed so udev restores 0660 root:render.
-- name: Remove world-writable GPU udev rule
-  ansible.builtin.file:
-    path: /etc/udev/rules.d/99-gpu-passthrough.rules
-    state: absent
-  notify: Reload udev rules
-  tags: [config]
-
 - name: Enable weekly TRIM for OS drive
   ansible.builtin.import_role:
     name: common

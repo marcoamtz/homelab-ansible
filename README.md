@@ -123,7 +123,6 @@ Deploys host-level configuration to the Proxmox server.
 - Optional ZFS ARC size cap (`zfs_arc_max`)
 - SSH password authentication disabled (key-only)
 - `unattended-upgrades` limited to the Debian security archive
-- Removes the legacy world-writable GPU udev rule (GPU access now comes from `dev0`)
 
 ### `deploy-proxmox-firewall.yml` — Proxmox Firewall
 

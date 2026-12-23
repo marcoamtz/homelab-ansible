@@ -86,8 +86,7 @@ Proxmox's native device passthrough (`devN`, PVE 8.2+) creates
 `/dev/dri/renderD128` inside the container owned by the given gid, mode
 `0660`. Jellyfin joins that group via `group_add: jellyfin_render_gid`. The
 older approach — raw `lxc.cgroup2`/`lxc.mount.entry` lines plus a host udev
-rule making the node `0666` — exposed the GPU to every host process;
-`proxmox_host` removes that rule.
+rule making the node `0666` — exposed the GPU to every host process.
 
 ## Why third-party apt repos are deb822 with pinned keys
 
@@ -95,8 +94,7 @@ Docker, NextDNS and Tailscale install through one shared task
 (`roles/common/tasks/apt_repository.yml`) using `deb822_repository` with
 `signed_by`, so each repository is pinned to its own key under
 `/etc/apt/keyrings/`. This replaces the vendors' `curl | sh` installers,
-which ran unaudited code as root; the task also removes the `.list` files
-those installers left behind.
+which ran unaudited code as root.
 
 ## Why the Proxmox host relays mail
 
