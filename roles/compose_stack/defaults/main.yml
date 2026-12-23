@@ -4,9 +4,10 @@
 #   dir         directory holding compose.yml
 #   template    role template rendered to <dir>/compose.yml
 #   config_dir  optional bind-mounted config dir, created with owner/group
-#   owner/group ownership for config_dir
-#   extra_dirs  optional additional dirs (path + optional owner/group)
-#   extra_files optional downloaded files (url + dest + optional checksum/owner/group)
+#   owner/group optional ownership for config_dir, extra_dirs and extra_files;
+#               required with config_dir
+#   extra_dirs  optional additional dirs (path)
+#   extra_files optional downloaded files (url + dest + optional checksum)
 #   secrets     optional env vars written to <dir>/secrets.env (root, 0600) and
 #               loaded with env_file, keeping them out of the world-readable
 #               compose.yml and out of Dockge's compose/.env editor
@@ -33,22 +34,14 @@ compose_stacks:
     group: "{{ jellyfin_gid }}"
     extra_dirs:
       - path: "{{ jellyfin_cache_dir }}"
-        owner: "{{ jellyfin_uid }}"
-        group: "{{ jellyfin_gid }}"
       - path: "{{ jellyfin_transcode_dir }}"
-        owner: "{{ jellyfin_uid }}"
-        group: "{{ jellyfin_gid }}"
       - path: "{{ jellyfin_fonts_dir }}"
-        owner: "{{ jellyfin_uid }}"
-        group: "{{ jellyfin_gid }}"
     extra_files:
       # Subtitle fallback font (Dashboard -> Playback -> Transcoding sets
       # the fallback font path to /config/fonts)
       - url: "{{ jellyfin_cjk_font_url }}"
         dest: "{{ jellyfin_fonts_dir }}/NotoSansCJK-Regular.ttc"
         checksum: "{{ jellyfin_cjk_font_checksum }}"
-        owner: "{{ jellyfin_uid }}"
-        group: "{{ jellyfin_gid }}"
   - name: speedtest-tracker
     dir: "{{ dockge_stacks_dir }}/speedtest-tracker"
     template: speedtest-tracker/compose.yml.j2
@@ -70,5 +63,3 @@ compose_stacks:
     group: "{{ qbittorrent_pgid }}"
     extra_dirs:
       - path: "{{ qbittorrent_incomplete_dir }}"
-        owner: "{{ qbittorrent_puid }}"
-        group: "{{ qbittorrent_pgid }}"

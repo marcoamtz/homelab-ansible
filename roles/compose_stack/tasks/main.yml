@@ -28,8 +28,8 @@
   ansible.builtin.file:
     path: "{{ item.1.path }}"
     state: directory
-    owner: "{{ item.1.owner | default(omit) }}"
-    group: "{{ item.1.group | default(omit) }}"
+    owner: "{{ item.0.owner | default(omit) }}"
+    group: "{{ item.0.group | default(omit) }}"
     mode: "0755"
   loop: "{{ compose_stacks | subelements('extra_dirs', skip_missing=true) }}"
   loop_control:
@@ -41,8 +41,8 @@
     url: "{{ item.1.url }}"
     dest: "{{ item.1.dest }}"
     checksum: "{{ item.1.checksum | default(omit) }}"
-    owner: "{{ item.1.owner | default(omit) }}"
-    group: "{{ item.1.group | default(omit) }}"
+    owner: "{{ item.0.owner | default(omit) }}"
+    group: "{{ item.0.group | default(omit) }}"
     mode: "0644"
   loop: "{{ compose_stacks | subelements('extra_files', skip_missing=true) }}"
   loop_control:
@@ -106,7 +106,7 @@
     method: GET
     status_code: 200
     return_content: false
-    timeout: "{{ item.health_timeout | default(10) }}"
+    timeout: 10
     use_proxy: false
   register: stack_health_check
   until: (stack_health_check.status | default(0)) == 200
