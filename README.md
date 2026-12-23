@@ -123,7 +123,6 @@ Deploys host-level configuration to the Proxmox server.
 - Optional ZFS ARC size cap (`zfs_arc_max`)
 - SSH password authentication disabled (key-only)
 - `unattended-upgrades` limited to the Debian security archive
-- Removes the legacy world-writable GPU udev rule (GPU access now comes from `dev0`)
 
 ### `deploy-proxmox-firewall.yml` — Proxmox Firewall
 
@@ -384,7 +383,7 @@ roles/
     templates/host-config-backup.sh.j2 # weekly /etc archive
   proxmox_lxc/                     # Create-only LXC provisioning + drift check
   proxmox_firewall/                # Cluster + per-CT firewall configs
-    templates/                     #   cluster.fw, ct-dns.fw, ct-docker.fw, ct-tailscale.fw, ct-monitoring.fw, ct-proxy.fw
+    templates/                     #   cluster.fw, ct.fw (one per container)
 .github/workflows/lint.yml         # CI: pre-commit hooks on push and PRs
 .pre-commit-config.yaml            # yamllint + ansible-lint hooks
 ansible.cfg                        # Ansible config (inventory, fact cache, callbacks, SSH pipelining)

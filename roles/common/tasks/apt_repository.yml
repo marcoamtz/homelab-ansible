@@ -15,13 +15,6 @@
   register: apt_repo_result
   tags: [install]
 
-# Vendor install scripts write a one-line .list for the same repo.
-- name: Remove legacy apt source list {{ apt_repo_name }}
-  ansible.builtin.file:
-    path: /etc/apt/sources.list.d/{{ apt_repo_name }}.list
-    state: absent
-  tags: [install]
-
 - name: Install packages from {{ apt_repo_name }}
   ansible.builtin.apt:
     name: "{{ apt_repo_packages }}"

@@ -5,10 +5,13 @@ tailscale_ipv6_cidr: fd7a:115c:a1e0::/48
 
 # Single source of truth for firewall config files — the pre-create (touch)
 # and template loops in tasks/main.yml both derive from this list.
+# ct.fw.j2 entries: `group` is the security group (cluster.fw.j2) the container
+# gets besides management. `dhcp: 0` drops the DHCP client rules; Proxmox
+# allows them when the option is missing, so omitting it is not the same.
 proxmox_firewall_configs:
   - { src: cluster.fw.j2, dest: /etc/pve/firewall/cluster.fw }
-  - { src: ct-dns.fw.j2, dest: "/etc/pve/firewall/{{ dns_ctid }}.fw" }
-  - { src: ct-tailscale.fw.j2, dest: "/etc/pve/firewall/{{ tailscale_ctid }}.fw" }
-  - { src: ct-docker.fw.j2, dest: "/etc/pve/firewall/{{ docker_ctid }}.fw" }
-  - { src: ct-monitoring.fw.j2, dest: "/etc/pve/firewall/{{ monitoring_ctid }}.fw" }
-  - { src: ct-proxy.fw.j2, dest: "/etc/pve/firewall/{{ proxy_ctid }}.fw" }
+  - { src: ct.fw.j2, dest: "/etc/pve/firewall/{{ dns_ctid }}.fw", group: dns_dhcp_services, dhcp: 0 }
+  - { src: ct.fw.j2, dest: "/etc/pve/firewall/{{ tailscale_ctid }}.fw", group: tailscale_service }
+  - { src: ct.fw.j2, dest: "/etc/pve/firewall/{{ docker_ctid }}.fw", group: docker_services, dhcp: 0 }
+  - { src: ct.fw.j2, dest: "/etc/pve/firewall/{{ monitoring_ctid }}.fw", group: monitoring }
+  - { src: ct.fw.j2, dest: "/etc/pve/firewall/{{ proxy_ctid }}.fw", group: reverse_proxy }

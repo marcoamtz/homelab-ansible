@@ -41,11 +41,3 @@
   vars:
     systemd_unit: "{{ boot_oneshot_name }}.service"
   tags: [config]
-
-# Replaced by the unit above; previous versions used a @reboot cron, which
-# could fire before eth0 was configured.
-- name: Remove @reboot cron {{ boot_oneshot_name }}
-  ansible.builtin.cron:
-    name: "{{ boot_oneshot_name }}"
-    state: absent
-  tags: [config]

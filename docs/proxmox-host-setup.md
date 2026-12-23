@@ -137,7 +137,9 @@ Synology.
   `proxmox_host_config_backup_dir` as `host-etc-<host>-<date>.tar.zst`. It
   holds secrets (`/etc/pve/priv`, `/etc/shadow`); treat the share accordingly.
   On a rebuilt host, extract it to a scratch directory and copy back what you
-  need rather than unpacking over `/etc`.
+  need rather than unpacking over `/etc`. Leave out
+  `udev/rules.d/99-gpu-passthrough.rules` if an old archive has it: it makes
+  the GPU node world-writable, and no playbook removes it anymore.
 - The live `group_vars`, `inventory.ini` and vault password are not in these
   backups — see Backup in the [README](../README.md#backup).
 

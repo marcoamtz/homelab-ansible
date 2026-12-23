@@ -23,12 +23,12 @@ services:
       SPEEDTEST_SERVERS: "{{ speedtest_servers }}"
       PRUNE_RESULTS_OLDER_THAN: "{{ speedtest_prune_days }}"
       MAIL_MAILER: smtp
-      MAIL_HOST: "{{ speedtest_mail_host }}"
+      MAIL_HOST: "{{ mail_host }}"
       MAIL_SCHEME: smtp
       MAIL_ENCRYPTION: "{{ speedtest_mail_encryption }}"
-      MAIL_PORT: "{{ speedtest_mail_port }}"
-      MAIL_USERNAME: "{{ speedtest_mail_username }}"
-      MAIL_FROM_ADDRESS: "{{ speedtest_mail_from }}"
+      MAIL_PORT: "{{ mail_port }}"
+      MAIL_USERNAME: "{{ mail_username }}"
+      MAIL_FROM_ADDRESS: "{{ mail_from }}"
       MAIL_FROM_NAME: "{{ speedtest_app_name }}"
     healthcheck:
       test:
