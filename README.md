@@ -384,7 +384,7 @@ roles/
     templates/host-config-backup.sh.j2 # weekly /etc archive
   proxmox_lxc/                     # Create-only LXC provisioning + drift check
   proxmox_firewall/                # Cluster + per-CT firewall configs
-    templates/                     #   cluster.fw, ct-dns.fw, ct-docker.fw, ct-tailscale.fw, ct-monitoring.fw, ct-proxy.fw
+    templates/                     #   cluster.fw, ct.fw (one per container)
 .github/workflows/lint.yml         # CI: pre-commit hooks on push and PRs
 .pre-commit-config.yaml            # yamllint + ansible-lint hooks
 ansible.cfg                        # Ansible config (inventory, fact cache, callbacks, SSH pipelining)

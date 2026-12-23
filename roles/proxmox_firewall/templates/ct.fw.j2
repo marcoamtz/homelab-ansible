@@ -1,0 +1,18 @@
+[OPTIONS]
+
+{% if item.dhcp is defined %}
+dhcp: {{ item.dhcp }}
+{% endif %}
+enable: 1
+ipfilter: 1
+
+[IPSET ipfilter-net0] # Allowed source IPs for net0
+
+{% for prefix in ipfilter_v6_prefixes %}
+{{ prefix }}
+{% endfor %}
+
+[RULES]
+
+GROUP {{ item.group }}
+GROUP management
