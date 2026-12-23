@@ -1,4 +1,5 @@
 ---
 # Packages every LXC container needs; playbooks append per-host extras.
-common_base_packages: [curl, gnupg, locales, ndisc6]
+# python3-debian is required by deb822_repository (tasks/apt_repository.yml).
+common_base_packages: [ca-certificates, curl, gnupg, locales, ndisc6, python3-debian]
 common_extra_packages: []
