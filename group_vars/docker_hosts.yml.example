@@ -24,7 +24,7 @@ jellyfin_transcode_dir: "/mnt/tank/jellyfin-transcode"
 jellyfin_uid: "1000"
 jellyfin_gid: "1000"
 # `render` group inside the docker CT (`getent group render`); owns the
-# passed-through /dev/dri/renderD128 (dev0 in proxmox_lxcs)
+# passed-through /dev/dri/renderD128; must match the gid= on dev0 in proxmox_lxcs
 jellyfin_render_gid: "992"
 # Subtitle fallback font (CJK glyph coverage for ASS/SSA subs)
 jellyfin_fonts_dir: "{{ jellyfin_config_dir }}/fonts"
@@ -48,7 +48,6 @@ speedtest_prune_days: "90"
 # Email notifications (optional)
 # Mail credentials are shared — see group_vars/all.yml
 speedtest_mail_encryption: "ssl"
-speedtest_mail_password: "{{ mail_password }}"
 
 # === qBittorrent ===
 qbittorrent_config_dir: "/opt/stacks/qbittorrent/config"

@@ -183,71 +183,9 @@ Everything else on the host is updated by hand (see the
 
 3. Edit `inventory.ini` with your server IPs and SSH settings.
 
-4. Edit `group_vars/dns_servers.yml` with your network configuration:
-   - `nextdns_id` — your NextDNS profile ID
-   - `network_interface` — LXC network interface (e.g. `eth0`)
-   - `domain` — local domain name (e.g. `home.arpa`)
-   - `dns_server_ip` — defaults to the host's `ansible_host` from `inventory.ini`
-   - `gateway_ip` — router IPv4 address
-   - `ipv6_prefix` — ULA /64 prefix (without the trailing `::/64`)
-   - `dns_server_ipv6` — the DNS container's ULA address, advertised as IPv6 DNS
-   - `dhcp_range_start`, `dhcp_range_end`, `dhcp_lease_time`, `dhcp_lease_max` — DHCP pool settings
-   - `nextdns_listen_port` — port NextDNS CLI listens on locally
-   - `bypass_devices` — devices that skip NextDNS filtering
-   - `static_leases` — fixed DHCP reservations
-   - `host_records` — DNS records for devices with static IPs that don't use DHCP
-
-5. Edit `group_vars/tailscale_nodes.yml` with your Tailscale settings:
-   - `tailscale_auth_key` — auth key from the Tailscale admin console (🔒 vault-encrypt, see [Vault](#vault-encrypted-secrets))
-   - `ula_address` — static ULA address for the container (assigned alongside SLAAC)
-   - `tailscale_interface` — optional; LXC interface name (default `eth0`)
-   - `tailscale_args` — CLI flags for `tailscale set` (advertised routes, exit node, etc.)
-
-6. Edit `group_vars/all.yml` with shared settings:
-   - `mail_host`, `mail_port`, `mail_username`, `mail_password`, `mail_from`, `mail_to` — SMTP settings for Speedtest notifications and the Proxmox host's Postfix relay (and to enter in Uptime Kuma); 🔒 vault-encrypt `mail_password`
-   - `dockge_port` — Dockge web UI port (default: 5001)
-   - `jellyfin_port_http` — Jellyfin port (default: 8096)
-   - `speedtest_port` — Speedtest Tracker port (default: 8088)
-   - `qbittorrent_port_webui`, `qbittorrent_port_torrent` — qBittorrent ports (default: 8080, 6881)
-   - `uptime_kuma_port` — Uptime Kuma web UI port (default: 3001)
-   - `docker_timezone` — timezone for all containers
-   - `proxy_domain` — reverse proxy domain (e.g. `yourname.duckdns.org`); services are served at `<name>.<proxy_domain>`
-
-7. Edit `group_vars/docker_hosts.yml` with your Docker settings:
-   - `dockge_data_dir`, `dockge_stacks_dir` — Dockge data and compose stacks directories
-   - `jellyfin_uid`, `jellyfin_gid` — container UID/GID for Jellyfin media access
-   - `jellyfin_render_gid` — `render` group inside the container (`getent group render`); must match the `gid=` on `dev0`
-   - `speedtest_app_key` — application key ([generate here](https://speedtest-tracker.dev/)); 🔒 vault-encrypt
-   - `speedtest_schedule` — cron schedule for speed tests
-   - `speedtest_servers` — comma-separated Ookla server IDs
-   - `qbittorrent_puid`, `qbittorrent_pgid` — file ownership for downloads
-   - `nas_media_path` — bind mount path for Jellyfin media libraries (Synology NFS)
-   - `nas_complete_path` — bind mount path for qBittorrent completed downloads (Synology NFS)
-   - `docker_required_mounts` — bind mounts that must be active before stacks start (deploy hard-fails otherwise)
-   - `qbittorrent_incomplete_dir` — path for active downloads (ZFS bind mount)
-   - `jellyfin_cache_dir` — path for Jellyfin cache data (ZFS bind mount)
-   - `jellyfin_transcode_dir` — path for Jellyfin transcoding temp files (ZFS bind mount)
-   - `docker_ipv6_cidr`, `docker_ipv6_pool`, `docker_interface`, `docker_tank_mount` — optional; override the defaults in `roles/docker_host/defaults/main.yml`
-
-8. Edit `group_vars/monitoring_hosts.yml` with your Uptime Kuma settings:
-   - `uptime_kuma_data_dir` — Kuma's data directory (SQLite DB)
-   - `compose_stacks` — replaces the Docker host stack list with only Uptime Kuma
-   - `ipv6_dns_check_push_token` — Push monitor token; leave empty until the monitor exists (see [`deploy-monitoring.yml`](#deploy-monitoringyml--uptime-kuma))
-
-9. Edit `group_vars/proxy_hosts.yml` with your reverse proxy settings:
-   - `traefik_duckdns_token` — DuckDNS account token for the DNS-01 challenge; 🔒 vault-encrypt
-   - `proxy_routes` — one entry per service: `name` (subdomain), `url` (backend), optional `self_signed: true`
-   - `compose_stacks` — replaces the Docker host stack list with only Traefik
-
-10. Edit `group_vars/proxmox_hosts.yml` with your Proxmox settings:
-   - `dns_ctid`, `tailscale_ctid`, `docker_ctid`, `monitoring_ctid`, `proxy_ctid` — container IDs
-   - `proxmox_lxcs` — container definitions for `deploy-proxmox-lxcs.yml` (keys as `pct config` prints them; container-specific keys in the [host setup guide](docs/proxmox-host-setup.md#container-specifics))
-   - `proxmox_lxc_template`, `proxmox_lxc_ssh_public_key` — optional; Debian template and the SSH key injected into new containers (defaults in `roles/proxmox_lxc/defaults/main.yml`)
-   - `local_ipv4_subnet` — your LAN subnet
-   - `ipfilter_v6_prefixes` — IPv6 prefixes allowed in every container's ipfilter (must cover SLAAC addresses)
-   - `proxmox_host_config_backup_dir`, `proxmox_host_config_backup_keep` — where the weekly `/etc` archive goes (a subdirectory of a mounted storage; empty disables it) and how many to keep (default 8)
-   - `zfs_arc_max` — optional ZFS ARC size cap in bytes
-   - `lxc_pre_start_nfs_waits`, `lxc_pre_start_nfs_timeout` — per-CT list of NFS mount paths that must be mounted on the host before the LXC is allowed to start (eliminates bind-mount-captures-empty-dir race on Proxmox boot)
+4. Edit each `group_vars/*.yml`; the comments in the files explain the
+   variables. Vault-encrypt the secrets (see [Vault](#vault-encrypted-secrets)).
+   Optional overrides and their defaults are in `roles/*/defaults/main.yml`.
 
 ## Vault (Encrypted Secrets)
 
@@ -289,11 +227,6 @@ Update all LXC container packages:
 ```bash
 ansible-playbook update-all.yml
 ```
-
-After a Debian major upgrade (e.g. 13 → 14) inside a container, run the next
-playbook with `--flush-cache`. Facts are cached for 24h, and the Docker apt
-repository suite comes from `distribution_release` — a stale cache would write
-the old suite back.
 
 Dry run (no changes):
 
@@ -350,53 +283,3 @@ the vault password lives at `~/.ansible/vault_password` (outside the repo).
 Make sure both are covered by a backup: either a private git remote for the
 real files, or including this directory and the vault password file in your
 machine backup (Time Machine, restic, etc.).
-
-## Project Structure
-
-```
-docs/
-  architecture.md                  # LXC-specific design decisions
-  proxmox-host-setup.md            # Manual Proxmox host prerequisites
-group_vars/
-  all.yml.example                  # Shared settings (email, service ports)
-  dns_servers.yml.example          # Example DNS variables
-  docker_hosts.yml.example         # Example Docker variables
-  monitoring_hosts.yml.example     # Example Uptime Kuma variables
-  proxy_hosts.yml.example          # Example Traefik variables (routes, DuckDNS token)
-  proxmox_hosts.yml.example        # Example Proxmox variables
-  tailscale_nodes.yml.example      # Example Tailscale variables
-roles/
-  common/                          # Base packages, locale, SSH hardening, shared LXC plumbing
-    tasks/                         #   reusable: apt_repository, apt_cache, upgrade, sshd, systemd_enable,
-                                   #   sysctl_dropin, boot_oneshot, assert_debian
-  dns_server/                      # NextDNS + dnsmasq
-    templates/dnsmasq.d/           #   base config, DHCP, RFC 6761 special domains
-    templates/nextdns.conf.j2      #   NextDNS CLI config
-  ipv6_dns_check/                  # ISP TR-069 RDNSS reset check, pushed to Uptime Kuma
-  tailscale_node/                  # Tailscale install, forwarding, ULA, auth
-  docker_host/                     # Docker CE via deb822 repo, daemon.json, IPv6 RA
-    templates/daemon.json.j2       #   Docker daemon config (IPv6, ip6tables)
-  compose_stack/                   # Data-driven compose stacks (see defaults/main.yml)
-    templates/                     #   dockge, jellyfin, speedtest-tracker, qbittorrent, uptime-kuma, traefik
-  reverse_proxy/                   # Traefik routes (file provider) + per-route HTTPS check
-  proxmox_host/                    # TRIM timers, NFS pre-start hook, Postfix relay, SSH, config backup, ARC cap
-    templates/wait-for-nfs.sh.j2   #   CT pre-start hook: block boot until NFS mounted
-    templates/host-config-backup.sh.j2 # weekly /etc archive
-  proxmox_lxc/                     # Create-only LXC provisioning + drift check
-  proxmox_firewall/                # Cluster + per-CT firewall configs
-    templates/                     #   cluster.fw, ct.fw (one per container)
-.github/workflows/lint.yml         # CI: pre-commit hooks on push and PRs
-.pre-commit-config.yaml            # yamllint + ansible-lint hooks
-ansible.cfg                        # Ansible config (inventory, fact cache, callbacks, SSH pipelining)
-requirements.yml                   # Collection pins (community.docker, ansible.posix)
-deploy-dns.yml                     # DNS playbook (common + dns_server)
-deploy-docker.yml                  # Docker playbook (common + docker_host + compose_stack)
-deploy-monitoring.yml              # Uptime Kuma playbook (common + docker_host + compose_stack + ipv6_dns_check)
-deploy-proxmox-firewall.yml        # Proxmox firewall playbook
-deploy-proxmox-host.yml            # Proxmox host playbook
-deploy-proxmox-lxcs.yml            # LXC provisioning playbook (proxmox_lxc)
-deploy-proxy.yml                   # Reverse proxy playbook (common + docker_host + reverse_proxy)
-deploy-tailscale.yml               # Tailscale playbook (common + tailscale_node)
-update-all.yml                     # Update packages on all LXC containers
-inventory.ini.example              # Example inventory
-```

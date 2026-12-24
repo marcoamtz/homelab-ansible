@@ -30,13 +30,15 @@ Instead:
 Do not "modernize" this to the module — it would re-introduce a bug this
 repo already fixed.
 
-## Why the Tailscale ULA is re-added at boot
+## Why the Tailscale ULA is added by a boot unit
 
 Proxmox regenerates a container's network from its CT config on every
 restart. CT 101 uses `ip6=auto` (SLAAC GUA for Tailscale IPv6), so the
 static ULA is added at runtime with `ip -6 addr add` — and would vanish on
-reboot, silently breaking the advertised IPv6 subnet route. The boot unit
-re-adds it (tolerating "File exists") before re-soliciting RAs.
+reboot, silently breaking the advertised IPv6 subnet route. The boot unit is
+the only place that adds it (tolerating "File exists"), before re-soliciting
+RAs; it also runs on every deploy. The playbook then checks
+that the address is assigned.
 
 ## Why resolv.conf is pinned on the DNS container
 

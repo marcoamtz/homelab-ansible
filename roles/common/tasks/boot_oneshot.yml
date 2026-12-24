@@ -3,7 +3,8 @@
 # `boot_oneshot_commands` (list; prefix a command with `-` to ignore failure).
 # LXC containers do not reliably re-apply sysctl.d at boot, and Proxmox drops
 # runtime-added addresses on restart, so a oneshot unit re-applies them once
-# the network is up (see docs/architecture.md).
+# the network is up (see docs/architecture.md). It also runs on every
+# deploy, so the commands must be safe to repeat.
 - name: Deploy boot unit {{ boot_oneshot_name }}
   ansible.builtin.copy:
     dest: /etc/systemd/system/{{ boot_oneshot_name }}.service
@@ -29,11 +30,11 @@
   register: boot_oneshot_unit
   tags: [config]
 
-# A task, not a handler: the unit must be loaded before it is enabled below.
-- name: Reload systemd for {{ boot_oneshot_name }}  # noqa: no-handler
-  ansible.builtin.command: systemctl daemon-reload
-  when: boot_oneshot_unit is changed
-  changed_when: true
+# On every run, not only when the unit changed: the commands are safe to
+# repeat, and this restores settings lost while the container was running.
+- name: Run boot unit {{ boot_oneshot_name }}
+  ansible.builtin.shell: systemctl daemon-reload && systemctl restart {{ boot_oneshot_name }}.service
+  changed_when: boot_oneshot_unit is changed
   tags: [config]
 
 - name: Enable boot unit {{ boot_oneshot_name }}

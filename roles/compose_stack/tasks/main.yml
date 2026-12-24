@@ -94,7 +94,7 @@
     project_src: "{{ item.dir }}"
     state: present
     wait: true
-    wait_timeout: "{{ compose_health_wait_timeout }}"
+    wait_timeout: 180
   loop: "{{ compose_stacks }}"
   loop_control:
     label: "{{ item.name }}"
@@ -110,7 +110,7 @@
     use_proxy: false
   register: stack_health_check
   until: (stack_health_check.status | default(0)) == 200
-  retries: "{{ item.health_retries | default(3) }}"
+  retries: 3
   delay: 5
   loop: "{{ compose_stacks | selectattr('health_url', 'defined') | list }}"
   loop_control:
