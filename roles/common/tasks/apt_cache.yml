@@ -23,8 +23,9 @@
   changed_when: false
   tags: [config, cleanup]
 
+# The apt module runs `apt-get clean` even in check mode, so skip it there.
 - name: Clean apt package cache
   ansible.builtin.apt:
     clean: true
-  when: common_apt_cached_packages.matched > 0
+  when: common_apt_cached_packages.matched > 0 and not ansible_check_mode
   tags: [config, cleanup]
