@@ -4,6 +4,11 @@
     name: common
     tasks_from: assert_debian
 
+- name: Configure apt package caching
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: apt_cache
+
 - name: Harden SSH
   ansible.builtin.import_role:
     name: common

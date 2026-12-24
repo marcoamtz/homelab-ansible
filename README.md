@@ -123,6 +123,7 @@ Deploys host-level configuration to the Proxmox server.
 - Optional ZFS ARC size cap (`zfs_arc_max`)
 - SSH password authentication disabled (key-only)
 - `unattended-upgrades` limited to the Debian security archive
+- Downloaded package files are not retained, and existing ones are cleaned
 
 ### `deploy-proxmox-firewall.yml` — Proxmox Firewall
 
