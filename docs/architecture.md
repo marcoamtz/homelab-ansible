@@ -37,7 +37,7 @@ restart. CT 101 uses `ip6=auto` (SLAAC GUA for Tailscale IPv6), so the
 static ULA is added at runtime with `ip -6 addr add` — and would vanish on
 reboot, silently breaking the advertised IPv6 subnet route. The boot unit is
 the only place that adds it (tolerating "File exists"), before re-soliciting
-RAs; it also runs on deploy when its commands change. The playbook then checks
+RAs; it also runs on every deploy. The playbook then checks
 that the address is assigned.
 
 ## Why resolv.conf is pinned on the DNS container
