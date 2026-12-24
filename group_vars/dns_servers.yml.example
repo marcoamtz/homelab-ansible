@@ -2,12 +2,15 @@
 # https://my.nextdns.io — your 6-character profile ID
 nextdns_id: "XXXXXX"
 
+# LXC network interface (net0 name in the CT config)
 network_interface: "eth0"
 domain: "home.arpa"
 
 dns_server_ip: "{{ ansible_host }}"  # from inventory.ini
-gateway_ip: "192.168.1.1"
+gateway_ip: "192.168.1.1"  # router
+# ULA /64 prefix: the first 4 hextets, without the trailing ::/64
 ipv6_prefix: "fd00:0:0:1"
+# The address the router advertises as IPv6 DNS (RDNSS)
 dns_server_ipv6: "{{ ipv6_prefix }}::210"
 
 dhcp_range_start: "192.168.1.100"
@@ -15,6 +18,7 @@ dhcp_range_end: "192.168.1.200"
 dhcp_lease_time: "12h"
 dhcp_lease_max: 100
 
+# Local port NextDNS CLI listens on; dnsmasq forwards to it
 nextdns_listen_port: 5053
 
 # Devices that bypass NextDNS filtering (receive router DNS instead).

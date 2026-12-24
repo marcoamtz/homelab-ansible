@@ -8,7 +8,6 @@ compose_stacks:
     dir: "/opt/stacks/uptime-kuma"
     template: uptime-kuma/compose.yml.j2
     health_url: "http://localhost:{{ uptime_kuma_port }}"
-    health_retries: 12
     extra_dirs:
       - path: "{{ uptime_kuma_data_dir }}"
 
