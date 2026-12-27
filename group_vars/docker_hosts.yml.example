@@ -17,6 +17,8 @@ docker_required_mounts:
 jellyfin_config_dir: "/opt/stacks/jellyfin/config"
 # Regenerable image/cache data on tank ZFS (fast NVMe)
 jellyfin_cache_dir: "/mnt/tank/jellyfin-cache"
+jellyfin_trickplay_dir: "/mnt/tank/jellyfin-trickplay"
+jellyfin_subtitles_dir: "/mnt/tank/jellyfin-subtitles"
 jellyfin_media_dir: "{{ nas_media_path }}"
 # Transcoding temp on tank ZFS bind mount (fast NVMe, can be several GB per stream)
 jellyfin_transcode_dir: "/mnt/tank/jellyfin-transcode"
