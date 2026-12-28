@@ -17,3 +17,5 @@ repos:
     rev: v26.9.0
     hooks:
       - id: ansible-lint
+        # Bundles the collections in requirements.yml, so lint does not need Galaxy.
+        additional_dependencies: [ansible]
