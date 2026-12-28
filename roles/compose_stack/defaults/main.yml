@@ -31,6 +31,8 @@ compose_stacks:
     extra_dirs:
       - path: "{{ jellyfin_cache_dir }}"
       - path: "{{ jellyfin_transcode_dir }}"
+      - path: "{{ jellyfin_trickplay_dir }}"
+      - path: "{{ jellyfin_subtitles_dir }}"
       - path: "{{ jellyfin_fonts_dir }}"
     extra_files:
       # Subtitle fallback font (Dashboard -> Playback -> Transcoding sets

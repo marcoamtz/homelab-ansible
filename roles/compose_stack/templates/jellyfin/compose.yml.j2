@@ -9,6 +9,8 @@ services:
       - "{{ jellyfin_port_http }}:8096"
     volumes:
       - "{{ jellyfin_config_dir }}:/config"
+      - "{{ jellyfin_trickplay_dir }}:/config/data/trickplay"
+      - "{{ jellyfin_subtitles_dir }}:/config/data/subtitles"
       - "{{ jellyfin_cache_dir }}:/cache"
       - "{{ jellyfin_media_dir }}:/mnt/media:rslave"
       - "{{ jellyfin_transcode_dir }}:/cache/transcodes"

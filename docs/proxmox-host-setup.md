@@ -64,7 +64,8 @@ in `lxc_pre_start_nfs_waits`.
 ## 5. Docker scratch dataset
 
 The Docker container's `mp0` is a separate ZFS dataset for qBittorrent
-incomplete downloads and Jellyfin cache/transcode temp. Create it before
+incomplete downloads and regenerable Jellyfin data (cache, transcode temp,
+trickplay previews, extracted subtitles). Create it before
 `deploy-proxmox-lxcs.yml` creates the container, and hand it to the
 unprivileged container's root (UID 0 inside maps to 100000 on the host):
 
