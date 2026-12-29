@@ -177,11 +177,11 @@ To restore from B2, without the NAS:
 
 1. Download the archive from the bucket's `proxmox/dump` folder.
 2. Decrypt it with
-   [cloudsync-decrypt](https://github.com/marcoamtz/cloudsync-decrypt/tree/v1.0.0)
+   [cloudsync-decrypt](https://github.com/marcoamtz/cloudsync-decrypt/tree/v1.0.1)
    on macOS or Linux (Synology's own tool has no macOS version):
    ```bash
    brew install lz4 uv
-   curl -fLO https://raw.githubusercontent.com/marcoamtz/cloudsync-decrypt/v1.0.0/cloudsync_decrypt.py
+   curl -fLO https://raw.githubusercontent.com/marcoamtz/cloudsync-decrypt/v1.0.1/cloudsync_decrypt.py
    uv run cloudsync_decrypt.py <downloaded-archive> vzdump-lxc-<CTID>-<date>.tar.zst
    ```
 3. Copy it to the host and restore it with `pct restore`, as in [Backups](#7-backups).
