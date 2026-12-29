@@ -140,8 +140,8 @@ Deploys firewall configuration to the Proxmox host, managing cluster-wide rules 
 Runs `apt dist-upgrade` on all LXC containers and shows which packages were upgraded.
 The DNS container is upgraded first, on its own; the others only follow once DNS
 resolves again (the run aborts otherwise).
-Downloaded package files are not retained, existing package caches are cleaned, and
-unused dependency packages are removed after upgrades.
+Unused dependency packages are removed after upgrades. Downloaded package files are
+not retained (configured by the `common` role on each container's own deploy).
 No reboot handling on purpose: LXC containers share the host kernel, so container
 upgrades never require one.
 
@@ -283,3 +283,6 @@ the vault password lives at `~/.ansible/vault_password` (outside the repo).
 Make sure both are covered by a backup: either a private git remote for the
 real files, or including this directory and the vault password file in your
 machine backup (Time Machine, restic, etc.).
+
+Container and host backups, including the offsite copy, are described in the
+[host setup guide](docs/proxmox-host-setup.md#7-backups).
