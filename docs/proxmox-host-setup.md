@@ -109,8 +109,8 @@ job: daily at 03:00, mode `snapshot`, `zstd`, retention
 `keep-daily=5,keep-weekly=3,keep-monthly=1`, stored on an NFS share of the
 Synology.
 
-- The backups sit on the same NAS as the media, so a NAS loss takes both.
-  Copy them off the NAS (Synology Hyper Backup to USB or cloud) for a second copy.
+- The backups sit on the same NAS as the media, so a NAS loss takes both. See
+  [Offsite copy](#offsite-copy).
 - A successful job doesn't prove a restore works. Restore a backup to a spare
   CTID now and then and check that it boots. Before starting it, drop the
   network (it would clash with the live container's IP) and any bind mounts
@@ -143,6 +143,36 @@ Synology.
   the GPU node world-writable, and no playbook removes it anymore.
 - The live `group_vars`, `inventory.ini` and vault password are not in these
   backups — see Backup in the [README](../README.md#backup).
+
+### Offsite copy
+
+A second, weekly job keeps two sets in an `offsite` folder on the same share, and
+Synology Cloud Sync uploads only that folder to Backblaze B2. The daily backups
+stay on the NAS, which keeps the B2 bill small.
+
+1. On the host, add the storage and the job:
+   ```bash
+   pvesm add dir <offsite-storage> \
+     --path /mnt/pve/<backup-storage>/offsite --content backup \
+     --is_mountpoint /mnt/pve/<backup-storage> --prune-backups keep-last=2
+   pvesh create /cluster/backup --all 1 --storage <offsite-storage> \
+     --schedule 'sun 05:00' --mode snapshot --compress zstd \
+     --notification-mode notification-system --comment 'Weekly offsite set'
+   ```
+2. Set `proxmox_host_config_backup_dir` to
+   `/mnt/pve/<backup-storage>/offsite/host-config`, so the host archives are
+   uploaded too.
+3. In B2, add a custom lifecycle rule to the bucket: prefix `proxmox/`, days till
+   hide **empty**, days till delete `7`. By default B2 keeps, and bills, deleted
+   versions forever. A "days till hide" value would expire good backups by age.
+4. In Cloud Sync, create a task from `offsite` to `/proxmox`: upload local changes
+   only, data encryption on, "Don't remove files in the destination folder" off.
+   No schedule: it applies to every task of the connection, and Proxmox already
+   sets the timing.
+
+The archives hold secrets, so the encryption stays on. Keep its password outside
+the NAS and this machine: without it the offsite copy cannot be recovered.
+Restoring needs Synology's Cloud Sync decryption tool, which has no macOS version.
 
 ## Host updates
 

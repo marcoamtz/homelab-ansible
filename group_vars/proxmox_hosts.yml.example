@@ -19,7 +19,7 @@ ipfilter_v6_prefixes:
 # === Host config backup ===
 # Weekly archive of /etc (incl. /etc/pve), which no vzdump backup contains.
 # A subdirectory of a mounted storage that survives the host; empty = off.
-proxmox_host_config_backup_dir: "/mnt/pve/nfs-backup/host-config"
+proxmox_host_config_backup_dir: "/mnt/pve/nfs-backup/offsite/host-config"
 
 # ZFS ARC size cap in bytes (replaces /etc/modprobe.d/zfs.conf); empty = unmanaged.
 zfs_arc_max: ""

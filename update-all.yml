@@ -13,11 +13,6 @@
   any_errors_fatal: true
 
   tasks:
-    - name: Configure apt package caching
-      ansible.builtin.import_role:
-        name: common
-        tasks_from: apt_cache
-
     - name: Upgrade packages
       ansible.builtin.import_role:
         name: common
@@ -37,11 +32,6 @@
   become: true
 
   tasks:
-    - name: Configure apt package caching
-      ansible.builtin.import_role:
-        name: common
-        tasks_from: apt_cache
-
     - name: Upgrade packages
       ansible.builtin.import_role:
         name: common
