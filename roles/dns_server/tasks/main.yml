@@ -130,3 +130,15 @@
   retries: 6
   delay: 5
   tags: [validate]
+
+# dnsmasq can answer the check above from its cache (use-stale-cache: up to a
+# day past expiry). NextDNS CLI runs without a cache, so this one needs upstream.
+- name: Verify NextDNS resolves upstream
+  ansible.builtin.command: dig +short +time=5 google.com @127.0.0.1 -p {{ nextdns_listen_port }}
+  register: dns_upstream_check
+  changed_when: false
+  check_mode: false
+  until: dns_upstream_check.rc == 0 and dns_upstream_check.stdout | length > 0
+  retries: 6
+  delay: 5
+  tags: [validate]

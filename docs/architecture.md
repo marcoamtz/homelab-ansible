@@ -72,6 +72,13 @@ it again, so a bad config would sit unnoticed until the next dnsmasq restart
 `/etc/dnsmasq.conf`. Handlers are flushed before the smoke test, so it
 queries the restarted services.
 
+## Why the DNS smoke tests also query NextDNS directly
+
+dnsmasq runs with `use-stale-cache`, so it can answer a common name for up to a
+day after its upstream stops working. A check through dnsmasq alone would pass
+with NextDNS down. NextDNS CLI has no cache (`cache-size 0`), so `deploy-dns.yml`
+and `update-all.yml` also query its port and need a live answer.
+
 ## Why LXC provisioning is create-only
 
 `roles/proxmox_lxc` creates missing containers and only *reports* drift on

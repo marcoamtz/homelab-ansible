@@ -20,7 +20,7 @@ Deploys [NextDNS CLI](https://github.com/nextdns/nextdns) and [dnsmasq](https://
 - Static DHCP reservations
 - Dnsmasq config validation before it is written and before any restart
 - Stale config cleanup (removed local configs are removed from the server)
-- Post-deploy DNS smoke test, run after the services restarted
+- Post-deploy DNS smoke tests through dnsmasq and directly against NextDNS, run after the services restarted
 
 > Note: the NextDNS CLI config enables `report-client-info`, and DNS queries
 > are visible in your NextDNS dashboard (`log-queries` is off, so they are
@@ -118,7 +118,6 @@ Deploys host-level configuration to the Proxmox server.
 - Pre-start hookscript that blocks listed containers from booting until their NFS sources are mounted
 - Postfix relay through the shared `mail_*` SMTP account, so Proxmox notifications (backups, ZFS, SMART) reach you — direct port-25 delivery is ISP-blocked
 - Notifications mailed only at warning/error severity, plus mail to root (ZFS, SMART) — no "backup successful" mail
-- A second matcher mails newly available host package updates, since the host is upgraded by hand
 - Weekly archive of `/etc` (including `/etc/pve`) to `proxmox_host_config_backup_dir` — host config is in no vzdump backup
 - Optional ZFS ARC size cap (`zfs_arc_max`)
 - SSH password authentication disabled (key-only)
@@ -138,8 +137,8 @@ Deploys firewall configuration to the Proxmox host, managing cluster-wide rules 
 ### `update-all.yml` — Package Updates
 
 Runs `apt dist-upgrade` on all LXC containers and shows which packages were upgraded.
-The DNS container is upgraded first, on its own; the others only follow once DNS
-resolves again (the run aborts otherwise).
+The DNS container is upgraded first, on its own; the others only follow once dnsmasq
+and NextDNS both resolve again (the run aborts otherwise).
 Unused dependency packages are removed after upgrades. Downloaded package files are
 not retained (configured by the `common` role on each container's own deploy).
 No reboot handling on purpose: LXC containers share the host kernel, so container

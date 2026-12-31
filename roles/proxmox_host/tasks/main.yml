@@ -71,25 +71,6 @@
   changed_when: true
   tags: [config]
 
-# pve-daily-update announces newly available packages at `info` severity,
-# which the matcher above drops. Host packages and kernels are upgraded by
-# hand, so this mail is the only prompt to do it.
-- name: Read notification matchers
-  ansible.builtin.command: pvesh get /cluster/notifications/matchers --output-format json
-  register: proxmox_notify_matchers
-  changed_when: false
-  check_mode: false
-  tags: [config]
-
-- name: Mail available host package updates
-  ansible.builtin.command: >-
-    pvesh create /cluster/notifications/matchers --name package-updates
-    --match-field exact:type=package-updates --target mail-to-root
-    --comment "Mail available package updates"
-  when: "'package-updates' not in (proxmox_notify_matchers.stdout | from_json | map(attribute='name'))"
-  changed_when: true
-  tags: [config]
-
 - name: Enable weekly TRIM for OS drive
   ansible.builtin.import_role:
     name: common

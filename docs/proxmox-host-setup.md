@@ -192,8 +192,9 @@ To restore from B2, without the NAS:
 `deploy-proxmox-host.yml` enables `unattended-upgrades` for the Debian
 security archive only. Proxmox packages, kernels and Debian point releases
 are not in `update-all.yml` either: update the host by hand, and reboot when
-a new `proxmox-kernel` is installed. Proxmox mails you when new packages
-become available (the `package-updates` notification matcher):
+a new `proxmox-kernel` is installed. Do it about monthly, sooner when a Proxmox
+security advisory affects you: Proxmox has no security-only archive to automate,
+and without a subscription it does not mail about new packages.
 
 ```bash
 apt update && apt dist-upgrade
