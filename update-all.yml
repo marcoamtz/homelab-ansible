@@ -23,7 +23,18 @@
       register: update_dns_check
       changed_when: false
       check_mode: false  # read-only; must run for the gate to mean anything
-      until: update_dns_check.stdout | length > 0
+      # dig prints connection errors to stdout, so output alone is not an answer
+      until: update_dns_check.rc == 0 and update_dns_check.stdout | length > 0
+      retries: 6
+      delay: 5
+
+    # dnsmasq can answer the check above from its stale cache; NextDNS CLI has none
+    - name: Verify NextDNS resolves upstream after upgrade
+      ansible.builtin.command: dig +short +time=5 google.com @127.0.0.1 -p {{ nextdns_listen_port }}
+      register: update_nextdns_check
+      changed_when: false
+      check_mode: false
+      until: update_nextdns_check.rc == 0 and update_nextdns_check.stdout | length > 0
       retries: 6
       delay: 5
 
